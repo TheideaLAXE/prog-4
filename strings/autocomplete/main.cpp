@@ -4,6 +4,38 @@ using namespace std;
 
 const wchar_t BASECHAR = L'а';
 
+wchar_t mkd(const int i) {
+    if (i<=7)  return static_cast<wchar_t>(BASECHAR+i);
+    if (i==8) return static_cast<wchar_t>(BASECHAR+8);
+    if (i<=23) return static_cast<wchar_t>(BASECHAR+i+1);
+    switch (i) {
+        case 24: return L'ѓ';
+        case 25: return L'ѕ';
+        case 26: return L'ј';
+        case 27: return L'љ';
+        case 28: return L'њ';
+        case 29: return L'ќ';
+        case 30: return L'џ';
+        default: return L'\0';
+    }
+}
+
+int rmkd(const wchar_t c) {
+    if (c>=L'а' && c<=L'з') return static_cast<int>(c-BASECHAR);
+    if (c==L'и') return 8;
+    if (c>=L'к' && c<=L'ш') return static_cast<int>(c-BASECHAR)-1;
+
+    if (c==L'ѓ') return 24;
+    if (c==L'ѕ') return 25;
+    if (c==L'ј') return 26;
+    if (c==L'љ') return 27;
+    if (c== L'њ') return 28;
+    if (c==L'ќ') return 29;
+    if (c==L'џ') return 30;
+
+    return 31;
+}
+
 struct Node {
     int f;
     bool last;
@@ -28,7 +60,7 @@ struct Node {
     }
 
     void add(const wchar_t c) {
-        const int t=c-BASECHAR;
+        const int t=rmkd(c);
         if (!last && f!=-1) {
             for (int i=0; i<31; i++) {
                 if (p[i]!=nullptr && t!=i) {
@@ -40,16 +72,17 @@ struct Node {
         if (p[t]==nullptr) {
             if (f==-2)
                 f=t;
-            p[t]=new Node(c);
+            p[t]=new Node(mkd(t));
         }
     }
 };
 
 void funk(Node* R, const wstring &s) {
-    Node* curr = R;
+    Node* curr=R;
     for (int i=0; i<s.size(); i++) {
-        curr->add((s[i]));
-        curr=curr->p[s[i]-BASECHAR];
+        const int idx=rmkd(s[i]);
+        curr->add(s[i]);
+        curr=curr->p[idx];
     }
     curr->last=true;
     curr->f=-1;
@@ -66,9 +99,9 @@ void print(Node* R) {
             }
             bool has_next=false;
             for (int i=0; i<31; i++) {
-                if (curr->p[i] != nullptr) {
+                if (curr->p[i]!=nullptr) {
                     has_next=true;
-                    wchar_t x=BASECHAR+i;
+                    wchar_t x=mkd(i);
                     wcout << L'-' << x << L'\n';
                 }
             }
@@ -90,10 +123,11 @@ void print(Node* R) {
         }
         while (true) {
             wcin >> c;
-            if (c==L'0')
+            if (c==L'\n')
                 break;
-            if (curr->p[c-BASECHAR]!=nullptr) {
-                curr=curr->p[c-BASECHAR];
+            const int idx=rmkd(c);
+            if (idx>=0 && idx<31 && curr->p[idx]!=nullptr) {
+                curr=curr->p[idx];
                 break;
             }
         }
@@ -104,12 +138,12 @@ void print(Node* R) {
 int main() {
     locale loc("mk_MK.utf8");
     locale::global(loc);
-    wchar_t c = BASECHAR;
-    for (int i=0; i<70; i++) {
-        wcout << c << L'\n';
-        c+=1;
-    }
-    // ????? why does it skip letters?!
+    // wcout << L'ј'-L'а';
+    // wchar_t c = BASECHAR;
+    // for (int i=0; i<70; i++) {
+    //     wcout << i << " " << c << L'\n';
+    //     c+=1;
+    // }
 
     Node R(L' ');
     while (true) {
@@ -142,3 +176,38 @@ int main() {
 
     return 0;
 }
+
+/*
+0 а
+1 б
+2 в
+3 г
+4 д
+5 е
+6 ж
+7 з
+8 и
+10 к
+11 л
+12 м
+13 н
+14 о
+15 п
+16 р
+17 с
+18 т
+19 у
+20 ф
+21 х
+22 ц
+23 ч
+24 ш
+
+35 ѓ
+37 ѕ
+40 ј
+41 љ
+42 њ
+44 ќ
+47 џ
+ */
