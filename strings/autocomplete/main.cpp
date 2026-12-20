@@ -123,8 +123,8 @@ void print(Node* R) {
         }
         while (true) {
             wcin >> c;
-            if (c==L'\n')
-                break;
+            if (c=='0')
+                return;
             const int idx=rmkd(c);
             if (idx>=0 && idx<31 && curr->p[idx]!=nullptr) {
                 curr=curr->p[idx];
